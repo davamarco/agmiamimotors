@@ -1,0 +1,9 @@
+{
+  "name": "agmotorsmiami-tools",
+  "private": true,
+  "description": "Build helpers for the static site (not served code). See critical-css.mjs.",
+  "type": "module",
+  "dependencies": {
+    "beasties": "0.5.7"
+  }
+}

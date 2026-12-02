@@ -174,11 +174,13 @@
     updateSummary();
   }
 
+  // Each step is a <button data-ladder-days> inside an <li>; state classes go on the <li>
   const ladderEls = heroSection.querySelectorAll('[data-ladder-days]');
+  const stepBox = el => el.closest('li') || el;
   function markLadder(days) {
     let cur = null;
     ladderEls.forEach(el => { if (days && days >= +el.dataset.ladderDays) cur = el; });
-    ladderEls.forEach(el => el.classList.toggle('is-current', el === cur));
+    ladderEls.forEach(el => stepBox(el).classList.toggle('is-current', el === cur));
   }
 
   function updateSummary() {
@@ -306,7 +308,7 @@
     pickBar.hidden = true;
     daysEl.classList.remove('is-picking');
     discountEls.forEach(el => el.classList.remove('is-armed'));
-    ladderEls.forEach(el => el.classList.remove('is-armed'));
+    ladderEls.forEach(el => stepBox(el).classList.remove('is-armed'));
   }
 
   function closePop() {
@@ -384,8 +386,6 @@
      on each step sets how many days it selects. */
   ladderEls.forEach(step => {
     const n = +(step.dataset.ladderPick || step.dataset.ladderDays);
-    step.setAttribute('role', 'button');
-    step.setAttribute('tabindex', '0');
     step.setAttribute('aria-label', `Select ${n} day${n === 1 ? '' : 's'} at ${fmtMoney(tierFor(n).perDay)} per day`);
     const go = () => {
       closePop();
@@ -397,11 +397,10 @@
         return;
       }
       enterQuickPick(n);
-      ladderEls.forEach(el => el.classList.toggle('is-armed', el === step));
+      ladderEls.forEach(el => stepBox(el).classList.toggle('is-armed', el === step));
       renderCalendar();
     };
     step.addEventListener('click', e => { e.stopPropagation(); go(); });
-    step.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   });
 
   document.addEventListener('click', e => { if (pop && !pop.contains(e.target)) closePop(); });
