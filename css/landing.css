@@ -1,0 +1,132 @@
+/* ================================================================
+   AG MOTORS MIAMI - landing.css  (exotic-car-rental-miami.html)
+   Ad landing page: compact first screen (H1, trust line, WhatsApp /
+   Call / Check availability), then the cars by type. Cards, reviews,
+   FAQ and footer reuse the home page styles.
+   ================================================================ */
+
+/* ── First screen ───────────────────────────────────────────────── */
+.lp-hero {
+  position: relative;
+  padding: clamp(112px, 14vh, 150px) 0 clamp(20px, 3vw, 40px);
+  background:
+    radial-gradient(ellipse 70% 90% at 85% 0%, rgba(255,85,0,0.14), transparent 70%),
+    var(--c-black);
+}
+.lp-hero__eyebrow {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 14px;
+  font-size: 13px; font-weight: 700;
+  letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--c-orange);
+}
+.lp-hero__eyebrow::before { content: ''; width: 32px; height: 1px; background: var(--c-orange); }
+.lp-hero__title {
+  max-width: 15ch;
+  font-family: var(--f-head); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(40px, 5.4vw, 84px); line-height: 0.92; letter-spacing: -0.01em;
+}
+.lp-hero__sub {
+  max-width: 46ch;
+  margin-top: clamp(14px, 1.6vw, 22px);
+  font-size: clamp(16px, 1.4vw, 20px); line-height: 1.5;
+  color: rgba(255,255,255,0.85);
+}
+.lp-hero__trust {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0;
+  margin-top: 16px;
+  font-size: 14px; font-weight: 500;
+  color: rgba(255,255,255,0.85);
+}
+.lp-hero__trust a { color: #fff; font-weight: 700; text-decoration: underline; text-decoration-color: rgba(255,255,255,0.3); text-underline-offset: 4px; }
+.lp-hero__trust a:hover { text-decoration-color: #FFC107; }
+.lp-hero__stars { color: #FFC107; }
+.lp-hero__dot { margin: 0 10px; color: var(--c-orange); }
+
+.lp-hero__actions {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  margin-top: clamp(20px, 2.4vw, 30px);
+}
+.lp-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 52px; padding: 0 24px;
+  border-radius: 999px; border: 0;
+  font-family: var(--f-body); font-size: 15px; font-weight: 800; letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-expo), background 0.25s, border-color 0.25s;
+}
+.lp-btn:hover { transform: translateY(-2px); }
+.lp-btn__icon { width: 18px; height: 18px; flex-shrink: 0; }
+.lp-btn--wa { background: #25D366; color: #06210F; }
+.lp-btn--call { border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.05); color: #fff; }
+.lp-btn--call .lp-btn__icon { color: var(--c-orange); }
+.lp-btn--book { background: var(--c-orange); color: #0A0A0A; text-transform: uppercase; }
+.lp-btn--book:hover { background: #ff6a1f; }
+
+/* Car types with their lowest daily rate (jump links): prices on the first screen */
+.lp-hero__wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr); gap: clamp(28px, 4vw, 72px); align-items: end; }
+.lp-rates { display: grid; gap: 10px; }
+.lp-rates__row {
+  display: grid; grid-template-columns: 1fr auto; grid-template-areas: "type from" "n from";
+  gap: 2px 16px; align-items: center;
+  padding: 16px 20px;
+  border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;
+  background: linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+  transition: border-color 0.25s, transform 0.25s var(--ease-expo);
+}
+.lp-rates__row:hover { border-color: var(--c-orange); transform: translateX(4px); }
+.lp-rates__type { grid-area: type; font-family: var(--f-head); font-weight: 800; font-size: 20px; text-transform: uppercase; letter-spacing: 0.02em; color: #fff; }
+.lp-rates__n { grid-area: n; font-size: 13px; color: rgba(255,255,255,0.62); }
+.lp-rates__from { grid-area: from; font-size: 13px; color: rgba(255,255,255,0.72); white-space: nowrap; }
+.lp-rates__from strong { font-family: var(--f-head); font-weight: 900; font-size: 30px; color: var(--c-orange); margin: 0 2px; }
+
+@media (max-width: 900px) {
+  .lp-hero__wrap { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .lp-hero { padding-top: 96px; padding-bottom: 8px; }
+  .lp-hero__title { font-size: clamp(34px, 10vw, 48px); }
+  .lp-hero__sub { font-size: 16px; }
+  .lp-hero__trust { font-size: 13px; }
+  .lp-hero__dot { margin: 0 7px; }
+  /* phones: WhatsApp / Call / Check dates live in the sticky bar (always on screen),
+     so the first screen keeps room for the rates and the first car */
+  .lp-hero__eyebrow { display: none; }
+  .lp-hero__actions { display: none; }
+  .lp-rates { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
+  .lp-rates__row { grid-template-columns: 1fr; grid-template-areas: "type" "from"; gap: 4px; padding: 10px 10px 11px; border-radius: 10px; }
+  .lp-rates__row:hover { transform: none; }
+  .lp-rates__type { font-size: 13px; line-height: 1.05; }
+  .lp-rates__n { display: none; }
+  .lp-rates__from { font-size: 11px; }
+  .lp-rates__from strong { font-size: 21px; }
+}
+
+/* ── Car groups ─────────────────────────────────────────────────── */
+.lp-cars { padding-bottom: clamp(40px, 6vw, 80px); }
+.lp-cat { padding-top: clamp(28px, 5vw, 72px); scroll-margin-top: 76px; }
+@media (max-width: 768px) { .lp-cat__lead { display: none; } .lp-cat__head { margin-bottom: 14px; } }
+.lp-cat__head { margin-bottom: clamp(18px, 2vw, 28px); }
+.lp-cat__title {
+  font-family: var(--f-head); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(28px, 3.4vw, 52px); line-height: 0.95;
+}
+.lp-cat__lead { max-width: 60ch; margin-top: 10px; font-size: 15px; line-height: 1.55; color: rgba(255,255,255,0.72); }
+.lp-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 1.6vw, 24px);
+  width: min(1380px, 92vw); margin-inline: auto;
+}
+@media (max-width: 1099px) { .lp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 699px)  { .lp-grid { grid-template-columns: 1fr; gap: 16px; } }
+
+/* ── Why AG Motors (text) ───────────────────────────────────────── */
+.lp-why { padding: clamp(56px, 8vw, 110px) 0; border-top: 1px solid rgba(255,255,255,0.06); }
+.lp-why__wrap { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(24px, 5vw, 80px); align-items: start; }
+.lp-why__title {
+  font-family: var(--f-head); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(32px, 4vw, 60px); line-height: 0.95;
+}
+.lp-why__text p { font-size: clamp(16px, 1.3vw, 19px); line-height: 1.65; color: rgba(255,255,255,0.82); }
+.lp-why__text p + p { margin-top: 1em; }
+@media (max-width: 900px) { .lp-why__wrap { grid-template-columns: 1fr; } }

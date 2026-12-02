@@ -20,7 +20,7 @@
   const thumbs = [...root.querySelectorAll('.car-thumb')];
   if (!img || thumbs.length < 2) return;
 
-  const SIZES = '(max-width: 900px) 100vw, 860px';
+  const SIZES = '(max-width: 900px) calc(100vw - 40px), 860px';
   const srcset = b => `${b}-640.webp 640w, ${b}-800.webp 800w, ${b}-1100.webp 1100w, ${b}-1600.webp 1600w`;
   let current = 0, token = 0;
 

@@ -349,7 +349,7 @@
 .spec-item__key {
   font-size: 9px; font-weight: 500;
   letter-spacing: 0.24em; text-transform: uppercase;
-  color: rgba(255,255,255,0.3);
+  color: rgba(255,255,255,0.62);
   display: block; margin-bottom: 10px;
 }
 .spec-item__val {
@@ -361,7 +361,7 @@
 }
 .spec-item__unit {
   font-size: 0.45em;
-  color: rgba(255,255,255,0.4);
+  color: rgba(255,255,255,0.62);
   margin-left: 3px;
 }
 .car-specs__cta { align-self: center; }
@@ -405,7 +405,7 @@
   display: inline-flex; align-items: center; gap: 10px;
   font-size: 10px; font-weight: 500;
   letter-spacing: 0.2em; text-transform: uppercase;
-  color: rgba(255,255,255,0.4);
+  color: rgba(255,255,255,0.62);
   transition: color 0.3s;
   margin-bottom: clamp(20px, 3vh, 40px);
 }

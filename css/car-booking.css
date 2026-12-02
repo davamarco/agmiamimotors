@@ -73,7 +73,7 @@
 }
 .car-cal__rate-unit {
   font-size: 17px;
-  color: rgba(255,255,255,0.4);
+  color: rgba(255,255,255,0.62);
   margin-left: 4px;
 }
 
@@ -793,7 +793,7 @@ button.btn-hero-book.js-book-cta {
   background: var(--c-orange);
   font-size: 9px; font-weight: 800;
   letter-spacing: 0.1em; text-transform: uppercase;
-  color: #fff;
+  color: #0A0A0A;   /* white on this orange fails contrast at 9px */
 }
 /* the step the selected dates fall into */
 .car-cal__ladder li.is-current { border-color: #fff; background: rgba(255,255,255,0.1); }
@@ -807,7 +807,8 @@ button.btn-hero-book.js-book-cta {
   .car-hero--tiers .car-hero__title { margin-bottom: 10px; }
   .car-cal__from-label { font-size: 11px; }
   .car-cal__ladder { gap: 4px; margin-bottom: 12px; }
-  .car-cal__ladder li { padding: 8px 1px 7px; border-radius: 8px; }
+  .car-cal__ladder li { border-radius: 8px; }
+  .car-cal__ladder-btn { padding: 8px 1px 7px; }
   .car-cal__ladder-days { font-size: 8.5px; letter-spacing: 0.03em; }
   .car-cal__ladder strong { font-size: 17px; }
   .car-cal__ladder-badge { font-size: 7.5px; padding: 1px 5px; top: -7px; }
@@ -896,8 +897,14 @@ button.btn-hero-book.js-book-cta {
   .car-thumb { flex: 0 0 76px; border-radius: 6px; }
 }
 
-/* Rate ladder steps are buttons: tap = pick that many days */
-.car-cal__ladder li {
+/* Rate ladder steps: a <button> fills each <li> (tap = pick that many days);
+   the <li> keeps the border/state styles */
+.car-cal__ladder li { padding: 0; transition: border-color 0.25s, background 0.25s, transform 0.15s; }
+.car-cal__ladder-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  width: 100%; margin: 0; padding: 9px 2px 8px;
+  border: 0; border-radius: inherit; background: none;
+  font: inherit; color: inherit; text-align: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -907,7 +914,7 @@ button.btn-hero-book.js-book-cta {
   .car-cal__ladder li:hover { border-color: rgba(255,85,0,0.7); background: rgba(255,85,0,0.1); }
 }
 .car-cal__ladder li:active { transform: scale(0.97); }
-.car-cal__ladder li:focus-visible { outline: 2px solid var(--c-orange); outline-offset: 2px; }
+.car-cal__ladder-btn:focus-visible { outline: 2px solid var(--c-orange); outline-offset: 2px; }
 .car-cal__ladder li.is-armed { border-color: var(--c-orange); background: rgba(255,85,0,0.16); box-shadow: 0 0 0 1px var(--c-orange) inset; }
 .car-cal__ladder li.is-armed strong { color: var(--c-orange); }
 
@@ -922,3 +929,82 @@ button.btn-hero-book.js-book-cta {
   cursor: pointer; touch-action: manipulation;
 }
 @media (max-width: 900px) { .car-cal__pickbar-today { font-size: 11px; padding: 0 10px; } }
+
+/* ── Trust row under the H1: Google rating + deposit / delivery ───── */
+.car-offer {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 8px 16px;
+  margin: -6px 0 18px;
+}
+.car-offer__rating {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 14px 7px 12px;
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 999px;
+  background: rgba(255,255,255,0.04);
+  font-size: 14px; font-weight: 700; letter-spacing: 0.01em;
+  color: #fff;
+  transition: border-color 0.25s, background 0.25s;
+}
+.car-offer__rating:hover, .car-offer__rating:focus-visible { border-color: rgba(255,193,7,0.7); background: rgba(255,193,7,0.06); }
+.car-offer__stars { color: #FFC107; letter-spacing: 1px; font-size: 13px; }
+.car-offer__terms {
+  margin: 0;
+  font-size: 14px; font-weight: 500;
+  color: rgba(255,255,255,0.82);
+}
+@media (max-width: 900px) {
+  .car-offer { gap: 8px 12px; margin: -4px 0 14px; }
+  .car-offer__rating { font-size: 13px; padding: 6px 12px 6px 10px; }
+  .car-offer__terms { font-size: 13px; }
+}
+
+/* ── Intro paragraph under the booking block ──────────────────────── */
+.car-intro { padding: clamp(36px, 5vw, 72px) 0 0; }
+.car-intro__lead {
+  max-width: 860px;
+  font-size: clamp(17px, 1.5vw, 21px); line-height: 1.6;
+  color: rgba(255,255,255,0.82);
+}
+.car-intro__lead strong { color: #fff; font-weight: 700; }
+.car-intro__lead a { color: var(--c-orange); text-decoration: underline; text-underline-offset: 3px; }
+.car-intro__lead a:hover { color: #fff; }
+
+/* ── What's included: title + three cards (deposit / insurance / miles) ── */
+.car-terms { padding-top: clamp(32px, 4vw, 56px); }
+.car-terms__title {
+  grid-column: 1 / -1;
+  margin: 0 0 clamp(4px, 1vw, 10px);
+  font-family: var(--f-head); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(30px, 3.4vw, 48px); line-height: 1; letter-spacing: -0.005em;
+}
+.car-terms__card--ins h3 { margin-top: 8px; }
+.car-terms__card--miles .car-terms__big { font-size: clamp(56px, 6.4vw, 96px); }
+@media (min-width: 901px) {
+  /* insurance has no big figure: its heading takes that slot */
+  .car-terms__card--ins h3 { grid-column: 1; grid-row: 2; align-self: start; margin: 4px 0 0; }
+  .car-terms__card--ins .car-terms__opts { grid-row: 1 / span 2; align-self: center; }
+}
+
+/* ── Reviews on car pages: same cards as the home page, 3 across ──── */
+.reviews--car { padding: clamp(56px, 8vh, 96px) 0 clamp(64px, 9vh, 104px); }
+.reviews--car .reviews__title { font-size: clamp(36px, 4.6vw, 72px); }
+.reviews__track--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1120px; margin-inline: auto; }
+@media (max-width: 1099px) { .reviews__track--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) and (min-width: 701px) { .reviews__track--3 { grid-template-columns: 1fr; max-width: 560px; } }
+@media (max-width: 700px) { .reviews__track--3 { margin-inline: calc(50% - 50vw); } }
+
+/* specs: km/h shown small next to the mph figure */
+.spec-item__alt { letter-spacing: 0.08em; text-transform: none; }
+
+/* Escalade: line under the H1 ("7-seat full-size luxury SUV"); 5 specs in a row */
+.car-hero__subline {
+  margin: -12px 0 16px;
+  font-size: clamp(15px, 1.2vw, 18px); font-weight: 500;
+  color: rgba(255,255,255,0.85);
+}
+@media (max-width: 900px) { .car-hero__subline { margin: -6px 0 12px; font-size: 15px; } }
+@media (min-width: 1025px) { .car-specs__grid--5 { grid-template-columns: repeat(5, 1fr); } }
+
+/* Car pages on phones: no brand marquee (ad visitors don't need it) */
+@media (max-width: 768px) { .car-desc ~ .marquee-wrap { display: none; } }

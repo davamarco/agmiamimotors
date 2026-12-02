@@ -132,6 +132,7 @@
   }
   const hero = document.querySelector('.car-hero[data-car-name]');
   const pageCar = hero ? hero.dataset.carName : undefined;
+  const WA_ICON = 'M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z';
 
   /* Header: dark translucent bar with blur once the page is scrolled */
   const header = document.getElementById('header');
@@ -142,19 +143,27 @@
     update();
   }
 
-  /* Mobile action bar (CSS shows it below 769px only) */
+  /* Mobile action bar (CSS shows it below 769px only).
+     Car pages and the exotic landing page (ad traffic): [WhatsApp] [Call] [Check dates].
+     Elsewhere: [Book Now] [Call]. */
   const onHome = !!document.getElementById('fleet');
+  const landing = document.body.dataset.mbar === 'landing';
+  const withWhatsApp = !!hero || landing;
   const bar = document.createElement('div');
-  bar.className = 'mbar';
+  bar.className = 'mbar' + (withWhatsApp ? ' mbar--3' : '');
   bar.setAttribute('role', 'region');
   bar.setAttribute('aria-label', 'Quick actions');
   bar.innerHTML =
-    '<a class="mbar__btn mbar__btn--book" data-cta-location="sticky_bar"></a>' +
+    (withWhatsApp
+      ? '<button type="button" class="mbar__btn mbar__btn--wa" data-whatsapp-location="sticky_bar" aria-label="Message AG Motors Miami on WhatsApp">' +
+        '<svg viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="' + WA_ICON + '"/></svg><span>WhatsApp</span></button>'
+      : '') +
     '<a class="mbar__btn mbar__btn--call" href="tel:+19543108470" data-phone-location="sticky_bar" aria-label="Call AG Motors Miami">' +
-    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25c1.1.37 2.3.57 3.6.57a1 1 0 011 1V20a1 1 0 01-1 1C10.6 21 3 13.4 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.5.57 3.6a1 1 0 01-.25 1z"/></svg><span>Call</span></a>';
+    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25c1.1.37 2.3.57 3.6.57a1 1 0 011 1V20a1 1 0 01-1 1C10.6 21 3 13.4 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.5.57 3.6a1 1 0 01-.25 1z"/></svg><span>Call</span></a>' +
+    '<a class="mbar__btn mbar__btn--book" data-cta-location="sticky_bar"></a>';
   const book = bar.querySelector('.mbar__btn--book');
-  book.textContent = 'Book Now';
-  book.href = hero ? '#car-hero' : onHome ? '#fleet' : 'https://agmotorsmiami.com/#fleet';
+  book.textContent = withWhatsApp ? 'Check dates' : 'Book Now';
+  book.href = hero ? '#car-hero' : landing ? '#cars' : onHome ? '#fleet' : 'https://agmotorsmiami.com/#fleet';
   if (pageCar) book.dataset.carName = pageCar;
   book.addEventListener('click', e => {
     // On a car page: open this car's booking (or bring its calendar up)
@@ -162,6 +171,18 @@
   });
   document.body.appendChild(bar);
   document.body.classList.add('has-mbar');
+
+  /* WhatsApp buttons (sticky bar, landing hero): a <button>, not a wa.me link, so
+     GTM counts one booking_whatsapp_click per tap and no extra outbound-link click. */
+  document.addEventListener('click', e => {
+    const wa = e.target.closest('[data-whatsapp-location]');
+    if (!wa) return;
+    const car = wa.dataset.carName || pageCar;
+    const text = car ? `Hi AG Motors! I'm interested in the ${car}.`
+                     : "Hi AG Motors! I'm interested in renting an exotic car in Miami.";
+    track('booking_whatsapp_click', { car_name: car, form_location: wa.dataset.whatsappLocation });
+    window.open('https://wa.me/19543108470?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  });
 
   /* Click tracking (capture phase: runs even if the link navigates away) */
   document.addEventListener('click', e => {
