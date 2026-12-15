@@ -1012,8 +1012,9 @@ button.btn-hero-book.js-book-cta {
 /* ── Calculator: payment line + "Check dates on WhatsApp" ──────────── */
 .car-cal__pay {
   margin: -6px 0 14px;
-  font-size: 13px; font-weight: 500;
+  font-size: 13px; font-weight: 500; line-height: 1.45;
   color: rgba(255,255,255,0.72);
+  overflow-wrap: anywhere;
 }
 .car-cal__wa {
   display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -1036,6 +1037,10 @@ button.btn-hero-book.js-book-cta {
   display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
   padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.14);
   font-size: 16px; line-height: 1.4; color: rgba(255,255,255,0.85);
+}
+.car-terms__rates li > span { flex: 1 1 auto; min-width: 0; }
+@media (min-width: 901px) {
+  .car-terms__opts li.car-terms__insrate { grid-column: 1 / -1; }
 }
 .car-terms__rates strong { font-family: var(--f-head); font-size: 22px; font-weight: 800; color: #fff; white-space: nowrap; }
 .car-terms__rates li:first-child strong, .car-terms__rates li:last-child strong { color: var(--c-orange); }

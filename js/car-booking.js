@@ -606,7 +606,7 @@
       `Name: ${[contact.firstName, contact.lastName].filter(Boolean).join(' ')}`,
       `Phone: ${contact.phone}`,
       `Email: ${contact.email || 'not provided'}`,
-      `18 or older: ${contact.age18 ? 'Yes' : 'No'}`,
+      `18+: ${contact.age18 ? 'Yes' : 'No'}`,
       `From: AGMotorsMiami Website`,
       ...leadSourceLines(),
     ].filter(v => v !== null).join('\n');
@@ -789,7 +789,9 @@
     track('booking_whatsapp_click', bookingParams(currentBooking, { lead_source: leadSource() }));
 
     const privateDriver = document.getElementById('bm-private-driver')?.checked;
+    const siteMarker = (window.AGWhatsApp && window.AGWhatsApp.base) || 'Hi, I found you on the website.';
     const text = [
+      siteMarker,
       `Hi! I'd like to reserve the ${currentBooking.carName}.`,
       `Dates: ${fmtShort(currentBooking.rangeStart)} - ${fmtShort(currentBooking.rangeEnd)} (${currentBooking.days} days)`,
       `Estimated Total: ${fmtMoney(currentBooking.total)}`,
@@ -797,7 +799,7 @@
       `Name: ${[val('bm-first-name'), val('bm-last-name')].filter(Boolean).join(' ')}`,
       `Phone: ${val('bm-phone')}`,
       val('bm-email') ? `Email: ${val('bm-email')}` : null,
-      `18 or older: ${document.getElementById('bm-age-18')?.checked ? 'Yes' : 'No'}`,
+      `18+: ${document.getElementById('bm-age-18')?.checked ? 'Yes' : 'No'}`,
     ].filter(Boolean).join('\n');
 
     // Opening WhatsApp only hands the visitor a pre-filled chat - it does not
