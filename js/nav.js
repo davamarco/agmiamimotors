@@ -178,7 +178,9 @@
     const wa = e.target.closest('[data-whatsapp-location]');
     if (!wa) return;
     const car = wa.dataset.carName || pageCar;
-    const text = car ? `Hi AG Motors! I'm interested in the ${car}.`
+    // data-wa-text: the button's own message, {car} = this page's car
+    const text = wa.dataset.waText && car ? wa.dataset.waText.replace('{car}', car)
+               : car ? `Hi AG Motors! I'm interested in the ${car}.`
                      : "Hi AG Motors! I'm interested in renting an exotic car in Miami.";
     track('booking_whatsapp_click', { car_name: car, form_location: wa.dataset.whatsappLocation });
     window.open('https://wa.me/19543108470?text=' + encodeURIComponent(text), '_blank', 'noopener');
