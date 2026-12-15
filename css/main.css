@@ -534,7 +534,7 @@ h1,h2,h3,h4 { font-weight: inherit; line-height: 1; }
 }
 .hero-cta--instagram span { position: relative; z-index: 1; margin-top: 6px; font-weight: 800; }
 
-/* Key rental info: no card / no insurance — gold accent so it stands apart from the CTAs */
+/* Key rental info */
 .hero__notes {
   list-style: none; margin: 0; padding: 0;
   display: flex; flex-wrap: wrap; justify-content: center;
@@ -1537,4 +1537,20 @@ h1,h2,h3,h4 { font-weight: inherit; line-height: 1; }
 
 /* Chauffeur form note: inline Call / WhatsApp links */
 .cform__link { color: var(--c-orange); font-weight: 700; text-decoration: none; text-underline-offset: 3px; }
+
+/* Desktop-only floating WhatsApp button. Phones use the bottom action bar. */
+.wa-fab { display: none; }
+@media (min-width: 769px) {
+  .wa-fab {
+    display: flex; align-items: center; justify-content: center;
+    position: fixed; right: 24px; bottom: 24px; z-index: 900;
+    width: 56px; height: 56px; border: 0; border-radius: 50%; cursor: pointer;
+    background: #25D366; color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.35);
+    transition: transform .2s, filter .2s;
+  }
+  .wa-fab:hover { transform: translateY(-2px); filter: brightness(1.08); }
+  .wa-fab:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .wa-fab svg { width: 30px; height: 30px; }
+}
+.is-booking-open .wa-fab, .lb-open .wa-fab { display: none; }
 .cform__link:hover, .cform__link:focus-visible { text-decoration: underline; }
