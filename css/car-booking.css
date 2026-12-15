@@ -1008,3 +1008,63 @@ button.btn-hero-book.js-book-cta {
 
 /* Car pages on phones: no brand marquee (ad visitors don't need it) */
 @media (max-width: 768px) { .car-desc ~ .marquee-wrap { display: none; } }
+
+/* ── Calculator: payment line + "Check dates on WhatsApp" ──────────── */
+.car-cal__pay {
+  margin: -6px 0 14px;
+  font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.72);
+}
+.car-cal__wa {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; margin-top: 10px; padding: 13px 15px;
+  border: 1px solid rgba(37,211,102,0.55); border-radius: 999px;
+  background: rgba(37,211,102,0.08);
+  color: #fff;
+  font-family: var(--f-body); font-size: 15px; font-weight: 700; letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.25s, border-color 0.25s, transform 0.2s;
+}
+.car-cal__wa svg { width: 18px; height: 18px; flex-shrink: 0; color: #25D366; }
+.car-cal__wa:hover { background: #25D366; border-color: #25D366; color: #06210F; transform: translateY(-1px); }
+.car-cal__wa:hover svg { color: #06210F; }
+.car-cal__wa:focus-visible { outline: 2px solid #25D366; outline-offset: 2px; }
+
+/* ── Delivery card: price per area ───────────────────────────────── */
+.car-terms__rates { list-style: none; margin: 0; padding: 0; }
+.car-terms__rates li {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.14);
+  font-size: 16px; line-height: 1.4; color: rgba(255,255,255,0.85);
+}
+.car-terms__rates strong { font-family: var(--f-head); font-size: 22px; font-weight: 800; color: #fff; white-space: nowrap; }
+.car-terms__rates li:first-child strong, .car-terms__rates li:last-child strong { color: var(--c-orange); }
+@media (min-width: 901px) {
+  .car-terms__card--delivery .car-terms__rates { grid-column: 2; grid-row: 1 / span 2; align-self: center; display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  .car-terms__card--delivery .car-terms__rates li:first-child { grid-column: 1 / -1; }
+  .car-terms__card--delivery h3 { grid-column: 1; grid-row: 3; margin: 6px 0 0; }
+}
+
+/* Reviews: two cards when only two fit this car */
+.reviews__track--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px; margin-inline: auto; }
+@media (max-width: 700px) { .reviews__track--2 { margin-inline: calc(50% - 50vw); } }
+
+/* ── Car FAQ (native <details>, no script) ──────────────────────── */
+.car-faq { padding: clamp(56px, 8vw, 104px) 0; border-top: 1px solid rgba(255,255,255,0.06); }
+.car-faq__wrap { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 80px); align-items: start; }
+.car-faq__title { font-family: var(--f-head); font-weight: 900; text-transform: uppercase; font-size: clamp(30px, 3.6vw, 52px); line-height: 0.95; }
+.car-faq__text { margin-top: 18px; font-size: 16px; line-height: 1.65; color: rgba(255,255,255,0.8); }
+.car-faq__text + .car-faq__text { margin-top: 0.9em; }
+.car-faq__list { display: grid; gap: 10px; }
+.car-faq__item { border: 1.5px solid rgba(255,85,0,0.4); border-radius: 6px; background: rgba(255,255,255,0.02); transition: border-color 0.25s, background 0.25s; }
+.car-faq__item[open] { border-color: var(--c-orange); background: rgba(255,85,0,0.06); }
+.car-faq__item summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding: 18px 20px; cursor: pointer; list-style: none;
+  font-size: 17px; font-weight: 700; color: #fff;
+}
+.car-faq__item summary::-webkit-details-marker { display: none; }
+.car-faq__item summary::after { content: '+'; font-size: 24px; font-weight: 400; color: var(--c-orange); line-height: 1; transition: transform 0.25s; }
+.car-faq__item[open] summary::after { transform: rotate(45deg); }
+.car-faq__item p { padding: 0 20px 18px; font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.82); }
+@media (max-width: 900px) { .car-faq__wrap { grid-template-columns: 1fr; } }
