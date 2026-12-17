@@ -362,6 +362,20 @@
     track('rental_discount_click', bookingParams(null, { rental_days: n, discount_pct: q.pct, form_location: 'discount_tile' }));
   }
 
+  // Scroll so the calendar is visible, and the summary / "Check Availability"
+  // under it when they fit on screen. Honours prefers-reduced-motion.
+  function revealCalendarResult() {
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior = reduce ? 'auto' : 'smooth';
+    requestAnimationFrame(() => {
+      const calTop = daysEl.getBoundingClientRect().top;
+      const target = (!summaryEl.hidden && bookBtn.getBoundingClientRect().bottom < window.innerHeight - 80)
+        ? null : (calTop < 80 || calTop > window.innerHeight * 0.5 ? daysEl : null);
+      if (target) window.scrollTo({ top: window.scrollY + target.getBoundingClientRect().top - 96, behavior });
+      else if (calTop < 80) window.scrollTo({ top: window.scrollY + calTop - 96, behavior });
+    });
+  }
+
   function setRange(start, end) {
     rangeStart = start; rangeEnd = end;
     // show the month where the range starts
@@ -390,15 +404,13 @@
     const go = () => {
       closePop();
       track('rental_discount_click', bookingParams(null, { rental_days: n, discount_pct: quoteFor(n).pct, form_location: 'rate_ladder' }));
-      if (rangeStart) {
-        const start = rangeStart;
-        exitQuickPick();
-        setRange(start, addDays(start, n));
-        return;
-      }
-      enterQuickPick(n);
-      ladderEls.forEach(el => stepBox(el).classList.toggle('is-armed', el === step));
-      renderCalendar();
+      // UX: one tap pre-selects the whole N-day range - from the start date
+      // already chosen, otherwise from today (Miami date) - and brings the
+      // calendar + total + "Check Availability" into view.
+      const start = rangeStart || today;
+      exitQuickPick();
+      setRange(start, addDays(start, n));
+      revealCalendarResult();
     };
     step.addEventListener('click', e => { e.stopPropagation(); go(); });
   });
@@ -411,6 +423,20 @@
 
   renderCalendar();
   updateSummary();
+
+  /* Home "Book Now" links open cars/<car>.html#book: bring this car's
+     booking calendar into view once the layout (fonts/images) has settled. */
+  function scrollToBookingCalendar() {
+    const card = heroSection.querySelector('.car-cal') || heroSection;
+    const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 72;
+    window.scrollTo({ top: Math.max(0, window.scrollY + card.getBoundingClientRect().top - headerH - 12), behavior: 'auto' });
+  }
+  if (location.hash === '#book') {
+    const go = () => requestAnimationFrame(scrollToBookingCalendar);
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+    go();
+  }
+  window.addEventListener('hashchange', () => { if (location.hash === '#book') scrollToBookingCalendar(); });
 
   /* ── Check Availability (hero) opens the modal ────────────────────────────── */
   bookBtn.addEventListener('click', () => {
@@ -513,6 +539,9 @@
   function val(id) { return (document.getElementById(id)?.value || '').trim(); }
 
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  // Phone: 7+ digits, and only phone characters (digits, spaces, brackets, dashes, dots, +).
+  function isPhoneContact(v) { return /^[\d\s()+.\-]+$/.test(v) && v.replace(/\D/g, '').length >= 7; }
+  function isEmailContact(v) { return v.includes('@') && EMAIL_RE.test(v); }
 
   /* Validation is deliberately forgiving - real visitors (often tourists on a
      phone with autofill) must never be blocked by formatting:
@@ -524,9 +553,11 @@
      Every problem gets a plain-English message right under the field. */
   const FIELD_RULES = [
     { id: 'bm-first-name', check: v => v ? '' : 'Please enter your name.' },
-    { id: 'bm-phone', check: v => v.replace(/\D/g, '').length >= 7 ? ''
-        : v ? 'Please enter a full phone number (any format, e.g. (305) 555-1234 or +44 7700 900123).'
-            : 'Please enter a phone number so we can confirm your booking.' },
+    // The phone field now accepts a phone/WhatsApp number OR an email address.
+    { id: 'bm-phone', check: v => isEmailContact(v) || isPhoneContact(v) ? ''
+        : !v ? 'Please enter a phone, WhatsApp number or email so we can confirm your booking.'
+        : v.includes('@') ? 'This email doesn\'t look complete. Please check it, or enter a phone / WhatsApp number.'
+        : 'Please enter a full phone / WhatsApp number (any format, e.g. (305) 555-1234 or +44 7700 900123) or an email address.' },
     { id: 'bm-email', check: v => !v || EMAIL_RE.test(v) ? '' : 'This email doesn\'t look complete. Fix it or leave it empty - email is optional.' },
   ];
 
@@ -718,8 +749,8 @@
     const contactSnapshot = {
       firstName: val('bm-first-name'),
       lastName: val('bm-last-name'),
-      phone: val('bm-phone'),
-      email: val('bm-email'),
+      phone: isEmailContact(val('bm-phone')) ? '\u2014' : val('bm-phone'),
+      email: isEmailContact(val('bm-phone')) ? val('bm-phone') : val('bm-email'),
       age18: !!document.getElementById('bm-age-18')?.checked,
       privateDriver: !!document.getElementById('bm-private-driver')?.checked,
     };
@@ -732,7 +763,7 @@
     formData.append('subject', subject);
     formData.append('from_name', 'AG Motors Miami Website');
     formData.append('name', `${contactSnapshot.firstName} ${contactSnapshot.lastName}`.trim());
-    if (contactSnapshot.email) formData.append('email', contactSnapshot.email);
+    if (contactSnapshot.email && EMAIL_RE.test(contactSnapshot.email)) formData.append('email', contactSnapshot.email);
     formData.append('message', lines);
     formData.append('botcheck', '');
 
@@ -779,13 +810,8 @@
   whatsappBtn.addEventListener('click', () => {
     if (!currentBooking) return;
 
-    const firstInvalid = validateModalForm();
-    if (firstInvalid) {
-      trackValidationError('whatsapp');
-      showFormError('Please check the highlighted field above.');
-      revealInvalid(firstInvalid);
-      return;
-    }
+    // No validation here: WhatsApp itself gives us the visitor's contact.
+    // Whatever was typed is only used as an optional prefill.
     track('booking_whatsapp_click', bookingParams(currentBooking, { lead_source: leadSource() }));
 
     const privateDriver = document.getElementById('bm-private-driver')?.checked;
@@ -796,9 +822,9 @@
       `Dates: ${fmtShort(currentBooking.rangeStart)} - ${fmtShort(currentBooking.rangeEnd)} (${currentBooking.days} days)`,
       `Estimated Total: ${fmtMoney(currentBooking.total)}`,
       privateDriver ? `Private Driver requested` : null,
-      `Name: ${[val('bm-first-name'), val('bm-last-name')].filter(Boolean).join(' ')}`,
-      `Phone: ${val('bm-phone')}`,
-      val('bm-email') ? `Email: ${val('bm-email')}` : null,
+      [val('bm-first-name'), val('bm-last-name')].filter(Boolean).join(' ') ? `Name: ${[val('bm-first-name'), val('bm-last-name')].filter(Boolean).join(' ')}` : null,
+      val('bm-phone') && !isEmailContact(val('bm-phone')) ? `Phone: ${val('bm-phone')}` : null,
+      isEmailContact(val('bm-phone')) ? `Email: ${val('bm-phone')}` : (val('bm-email') ? `Email: ${val('bm-email')}` : null),
       `18+: ${document.getElementById('bm-age-18')?.checked ? 'Yes' : 'No'}`,
     ].filter(Boolean).join('\n');
 

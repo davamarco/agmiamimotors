@@ -1073,3 +1073,83 @@ button.btn-hero-book.js-book-cta {
 .car-faq__item[open] summary::after { transform: rotate(45deg); }
 .car-faq__item p { padding: 0 20px 18px; font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.82); }
 @media (max-width: 900px) { .car-faq__wrap { grid-template-columns: 1fr; } }
+
+/* ================================================================
+   UX fixes (Dec 2026): booking form, mileage note, Corvette hero pitch
+   ================================================================ */
+
+/* Item 2: mileage note - neutral grey instead of red (same text) */
+.bm-mileage {
+  color: rgba(255,255,255,0.78);
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.16);
+}
+.bm-mileage strong { color: rgba(255,255,255,0.92); font-weight: 700; }
+
+/* Item 1: deposit + insurance in one line */
+.bm-terms-line {
+  margin: 2px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255,85,0,0.08);
+  border: 1px solid rgba(255,85,0,0.28);
+  font-size: 13px; font-weight: 600; line-height: 1.45;
+  color: rgba(255,255,255,0.9);
+  text-align: center;
+}
+/* Item 1: form submit becomes the secondary action under WhatsApp */
+.bm-book-btn--secondary {
+  background: transparent;
+  color: rgba(255,255,255,0.85);
+  border: 1px solid rgba(255,255,255,0.28);
+}
+.bm-book-btn--secondary:hover { background: rgba(255,255,255,0.08); color: #fff; }
+
+/* Item 4: Corvette first screen */
+.car-hero__title--pitch { margin-bottom: 8px; }
+.car-hero__price-line {
+  margin: 0 0 12px;
+  font-size: clamp(16px, 1.4vw, 20px); font-weight: 700; line-height: 1.35;
+  color: #fff;
+}
+.car-hero__pitch { margin: 0 0 16px; }
+.car-hero__perks {
+  list-style: none; margin: 0 0 6px; padding: 0;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.car-hero__perks li {
+  position: relative; padding-left: 22px;
+  font-size: 15px; font-weight: 500; line-height: 1.4;
+  color: rgba(255,255,255,0.9);
+}
+.car-hero__perks li::before {
+  content: ""; position: absolute; left: 2px; top: 0.42em;
+  width: 9px; height: 5px;
+  border-left: 2px solid var(--c-orange); border-bottom: 2px solid var(--c-orange);
+  transform: rotate(-45deg);
+}
+.car-hero__minnote {
+  margin: 0 0 12px;
+  font-size: 12.5px; line-height: 1.4;
+  color: rgba(255,255,255,0.6);
+}
+.car-hero__pitch-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.car-hero__pitch-cta-wa, .car-hero__pitch-cta-call {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  flex: 1 1 200px; min-height: 48px; padding: 12px 18px;
+  border-radius: 999px;
+  font-family: var(--f-body); font-size: 15px; font-weight: 700; letter-spacing: 0.01em;
+  text-decoration: none; cursor: pointer;
+  transition: background 0.25s, border-color 0.25s, transform 0.2s;
+}
+.car-hero__pitch-cta-wa { border: 1px solid #25D366; background: #25D366; color: #06210F; }
+.car-hero__pitch-cta-wa svg { width: 18px; height: 18px; flex-shrink: 0; }
+.car-hero__pitch-cta-wa:hover { background: #1fb957; border-color: #1fb957; transform: translateY(-1px); }
+.car-hero__pitch-cta-call { border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.04); color: #fff; }
+.car-hero__pitch-cta-call:hover { border-color: var(--c-orange); transform: translateY(-1px); }
+.car-hero__pitch-cta-wa:focus-visible, .car-hero__pitch-cta-call:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 480px) {
+  .car-hero__pitch-cta { flex-direction: column; }
+  .car-hero__pitch-cta-wa, .car-hero__pitch-cta-call { flex-basis: auto; width: 100%; }
+  .car-hero__perks li { font-size: 14.5px; }
+}
