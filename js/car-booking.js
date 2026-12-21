@@ -637,7 +637,6 @@
       `Name: ${[contact.firstName, contact.lastName].filter(Boolean).join(' ')}`,
       `Phone: ${contact.phone}`,
       `Email: ${contact.email || 'not provided'}`,
-      `18+: ${contact.age18 ? 'Yes' : 'No'}`,
       `From: AGMotorsMiami Website`,
       ...leadSourceLines(),
     ].filter(v => v !== null).join('\n');
@@ -825,7 +824,6 @@
       [val('bm-first-name'), val('bm-last-name')].filter(Boolean).join(' ') ? `Name: ${[val('bm-first-name'), val('bm-last-name')].filter(Boolean).join(' ')}` : null,
       val('bm-phone') && !isEmailContact(val('bm-phone')) ? `Phone: ${val('bm-phone')}` : null,
       isEmailContact(val('bm-phone')) ? `Email: ${val('bm-phone')}` : (val('bm-email') ? `Email: ${val('bm-email')}` : null),
-      `18+: ${document.getElementById('bm-age-18')?.checked ? 'Yes' : 'No'}`,
     ].filter(Boolean).join('\n');
 
     // Opening WhatsApp only hands the visitor a pre-filled chat - it does not
