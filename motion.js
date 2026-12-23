@@ -3,7 +3,7 @@ const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySe
 const menu=$('#menu'),panel=$('#panel'),content=$('#content'),light=$('#lightbox'),book=$('#book')
 const scrollUI=()=>{
  $('header').classList.toggle('scrolled',scrollY>36)
- if(book){let box=book.getBoundingClientRect();$('.floatbook').classList.toggle('show',box.top>innerHeight*.78||box.bottom<60)}
+ if(book){let box=book.getBoundingClientRect();$('.floatbook').classList.toggle('show',scrollY>260&&(box.top>innerHeight*.78||box.bottom<60))}
 }
 window.addEventListener('scroll',scrollUI,{passive:true});window.addEventListener('resize',scrollUI);scrollUI()
 on('.hamb',()=>menu.showModal())
@@ -154,7 +154,7 @@ if(ocean){
 }
 let saved=new Set()
 try{saved=new Set(JSON.parse(localStorage.getItem('ag-ocean-saved')||'[]'))}catch{}
-function daily(rate,tiers,count){return tiers?(count>=7?249:count>=4?274:count>=2?299:349):Math.round(rate*(count>=7?80:count>=5?85:count>=3?90:100))/100}
+function daily(rate,tiers,count){return tiers?(count>=7?249:count>=4?274:count>=2?299:349):Math.round(rate*(count>=7?.80:count>=5?.85:count>=3?.90:1))}
 function showCompare(){
  if(!$('.comparestart'))return
  $('.comparestart').hidden=saved.size<2||!['All cars','Saved'].includes(active)
@@ -259,7 +259,7 @@ if(book){
  $$('.deals button').forEach((b,i,all)=>{let next=all[i+1];b.classList.toggle('active',quick===+b.dataset.n||!!end&&count>=+b.dataset.n&&(!next||count<+next.dataset.n))})
  $('.hint').textContent=error||(!start?quick?'Choose pickup for '+quick+(quick===1?' day':' days'):'Select pickup and return dates':!end?fmt(start)+' · Select return date':fmt(start)+' – '+fmt(end))
  $('.hint').classList.toggle('warn',!!error)
- validDates=!!end;requestText="Hi, I'd like to check dates for the "+book.dataset.car+"."
+ validDates=!!end;requestText="Hi, I found you on the website ("+book.dataset.car+"). I'd like to check dates for the "+book.dataset.car+"."
  syncCarLink()
  if(!end){summary.innerHTML=error?'<p>'+error+'</p>':'';return}
  let per=daily(rate,tiers,count)
@@ -289,9 +289,9 @@ if(book){
  render()
 }
 function waLink(message){return 'https://wa.me/19543108470?text='+encodeURIComponent(message)}
-function syncCarLink(){$('#book .wa').href=waLink(requestText)}
+function syncCarLink(){const u=waLink(requestText);const w=$('#book .wa');if(w)w.href=u;const hw=$('.hero-wa');if(hw)hw.href=u}
 const callNumber='tel:+19543108470',emailTo='mailto:Info@agmotorsmiami.com'
-const hello="Hi! I'd like to enquire about a rental with AG Motors Miami."
+const hello="Hi, I found you on the website homepage. I'd like to enquire about a rental with AG Motors Miami."
 const iconPath={
  chat:'M21 11.6a9 9 0 0 1-13.2 8L3 21l1.3-4.7A9 9 0 1 1 21 11.6ZM8 10h8m-8 4h5',
  phone:'M8 3H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-4l-5-2-2 2a16 16 0 0 1-6-6l2-2Z',
@@ -321,8 +321,7 @@ on('[data-contact]',contact)
 function availability(){
  showDesk('Check availability',
  '<p id="quote"></p><form id="availability"><label class="field">Full name<input name="name" autocomplete="name" required maxlength="90"></label>'+
- '<label class="field">Phone or WhatsApp number<input name="phone" type="tel" autocomplete="tel" required maxlength="32"></label>'+
- '<label class="field">Email (optional)<input name="email" type="email" autocomplete="email" maxlength="160"></label>'+
+ '<label class="field">Phone, WhatsApp or Email<input name="contact" type="text" autocomplete="tel email" required maxlength="160" placeholder="e.g. (305) 555-0100 or you@email.com"></label>'+
  '<input type="checkbox" name="botcheck" tabindex="-1" hidden aria-hidden="true">'+
  '<div class="send-status" role="status" hidden></div><button type="submit" class="btn accent">Send request '+glyph('arrow')+'</button>'+
  '<a class="desk-chat" rel="noopener noreferrer" target="_blank" href="'+waLink(requestText)+'">'+glyph('chat')+' Ask on WhatsApp</a>'+
@@ -341,8 +340,16 @@ function leadEvent(driver,event,extra={}){
  }catch{}
 }
 document.addEventListener('click',e=>{
- if(book&&e.target.closest('a[href^="https://wa.me/"]'))leadEvent(false,'booking_whatsapp_click')
-})
+ const tel=e.target.closest('a[href^="tel:"]')
+ if(tel){
+  const loc=book?'car_page':(location.pathname==='/'||location.pathname==='/index.html'?'home_page':location.pathname)
+  leadEvent(false,'booking_phone_click',{form_location:loc,click_text:tel.textContent.trim()})
+ }
+ const wa=e.target.closest('a[href^="https://wa.me/"]')
+ if(wa&&window.AG_PROD){
+  try{window.dataLayer.push({car_name:book?.dataset.car||''})}catch{}
+ }
+},true)
 
 function wireForm(form,driver){
  const log=(event,extra)=>leadEvent(driver,event,extra)
@@ -366,12 +373,32 @@ function wireForm(form,driver){
   const [m,d,y]=v.split('/'),dt=new Date(Date.UTC(+y,m-1,+d)),s=y+'-'+m+'-'+d
   return dt.toISOString().slice(0,10)===s?s:''
  }
+ if(!driver){
+  const chatLink=$('.desk-chat',form)
+  const syncChat=()=>{
+   if(!chatLink)return
+   const n=value('name'),c=value('contact')
+   const extra=[n&&'Name: '+n,c&&'Contact: '+c].filter(Boolean).join('\n')
+   chatLink.href=waLink(extra?requestText+'\n\n'+extra:requestText)
+  }
+  form.addEventListener('input',syncChat)
+ }
  form.onsubmit=async e=>{
   e.preventDefault()
   if(button.disabled||field('botcheck').checked)return
-  const name=value('name'),phone=value('phone'),email=value('email')
+  const name=value('name')
   if(!name)return invalid('name','Enter your name.')
-  if(!/^\+?[\d\s().-]+$/.test(phone)||!(/^\d{7,15}$/.test(phone.replace(/\D/g,''))))return invalid('phone','Enter a valid phone number with area code.')
+  let phone='',email=''
+  if(driver){
+   phone=value('phone');email=value('email')
+   if(!/^\+?[\d\s().-]+$/.test(phone)||!(/^\d{7,15}$/.test(phone.replace(/\D/g,''))))return invalid('phone','Enter a valid phone number with area code.')
+  }else{
+   const contact=value('contact')
+   const isEmail=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact)
+   const isPhone=/^\+?[\d\s().-]+$/.test(contact)&&/^\d{7,15}$/.test(contact.replace(/\D/g,''))
+   if(!isEmail&&!isPhone)return invalid('contact','Enter a valid phone number or email address.')
+   if(isEmail){email=contact;phone='—'}else{phone=contact}
+  }
   let message=requestText
   if(driver){
    const from=value('date_from'),to=value('date_to')
