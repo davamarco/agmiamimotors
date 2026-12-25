@@ -22,19 +22,32 @@ function controls(box,go){
  box.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();go(e.key==='ArrowLeft'?-1:1)}})
 }
 
-const mode=$('.light-mode')
+const modes=$$('.light-mode')
 function setLight(n){
  const state=n?'night':'sunset'
  document.documentElement.dataset.hour=state
- mode.setAttribute('aria-pressed',n)
- mode.title='Switch to '+(n?'sunset':'night')
- mode.setAttribute('aria-label',mode.title)
+ modes.forEach(mode=>{
+  mode.setAttribute('aria-pressed',n)
+  mode.title='Switch to '+(n?'sunset':'night')
+  mode.setAttribute('aria-label',mode.title)
+ })
  try{sessionStorage.setItem('ag-ocean-light',state)}catch{}
 }
 let night=false
 try{night=sessionStorage.getItem('ag-ocean-light')==='night'}catch{}
 setLight(night)
-mode.onclick=()=>setLight(document.documentElement.dataset.hour!=='night')
+modes.forEach(mode=>{mode.onclick=()=>setLight(document.documentElement.dataset.hour!=='night')})
+
+/* Header "Call now": green dot only during business hours (Miami time). Change hours here. */
+const CALL_HOURS={start:9,end:21,timeZone:'America/New_York'}
+function updateCallDot(){
+ let hour
+ try{hour=Number(new Intl.DateTimeFormat('en-US',{timeZone:CALL_HOURS.timeZone,hour:'numeric',hourCycle:'h23'}).formatToParts(new Date()).find(p=>p.type==='hour').value)%24}catch{hour=new Date().getHours()}
+ const open=hour>=CALL_HOURS.start&&hour<CALL_HOURS.end
+ $$('.header-call').forEach(a=>a.classList.toggle('is-open',open))
+}
+updateCallDot()
+setInterval(updateCallDot,60000)
 const ocean=$('.ocean')
 if(ocean){
  const keys=$$('.key'),carsOnStage=$$('.rig'),deck=$('.garage'),tip=$('.swipe-tip')
@@ -559,7 +572,7 @@ function oceanPicker(field){
  sync()
  function locationCost(value){
   const n=Number(field.dataset.rentalDays)
-  if(!n&&['mia','city'].includes(value))return '$100\nFree for 3+ days'
+  if(!n&&['mia','city'].includes(value))return '$100\nFree for 3+ day rentals'
   const fee=deliveryFee(value,n)
   return fee===null?'On request':fee===0?'Free':money(fee)
  }

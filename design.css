@@ -736,3 +736,36 @@ summary{padding-inline-end:5px}
 .page-404__links a:hover{background:rgba(255,255,255,.15);transform:translateY(-1px)}
 .page-404__links a.primary{background:var(--signal);color:#140f1c;border-color:var(--signal)}
 .page-404__links a.primary:hover{background:#ffb7c9}
+
+/* Mikael feedback (od3): plain hero conditions, mobile header Call now, theme toggle in menu, homepage trust line */
+.hero-offer__chips{display:flex;flex-wrap:wrap;gap:3px 16px;margin:2px 0 12px}
+.hero-offer__chips li,.hero-offer .hero-offer__chips li{background:none;border:0;border-radius:0;padding:0 0 0 15px;position:relative;font-weight:500;color:#f6ecf4}
+.hero-offer__chips li:before{content:"";position:absolute;left:1px;top:.3em;width:5px;height:9px;border:solid var(--signal);border-width:0 1.6px 1.6px 0;transform:rotate(42deg)}
+.call-now,.reach>a.header-wa,a.header-wa{display:none}
+.menu-theme{display:none}
+.hero-trust{display:flex;align-items:center;justify-content:center;gap:7px;width:max-content;max-width:92vw;margin:0 auto 12px;padding:5px 13px;border-radius:999px;border:1px solid #ffffff2e;background:#140f2280;color:#fff6ee;font-size:clamp(11px,1vw,14px);font-weight:600;letter-spacing:.04em;white-space:nowrap;backdrop-filter:blur(6px)}
+.hero-trust__star{color:#ffb347;font-size:1.15em;line-height:1}
+@media(max-width:768px){
+ .topbar .reach>.light-mode{display:none}
+ #menu .menu-theme{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;margin-top:26px;padding-top:20px;border-top:1px solid #8884;font-size:15px;letter-spacing:.02em}
+ #menu .menu-theme .light-mode{flex:none}
+ .reach>a.header-call,.reach>a.header-call:hover{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:auto;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--signal);background:var(--signal);color:#140f1c;font-size:0;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+ .header-call>svg,.header-call>span:not(.call-now){display:none}
+ .header-call .call-now{display:inline-flex;align-items:center;gap:7px;font-size:13.5px}
+ .reach .header-call>svg,.reach .header-call>svg.ic{display:none}
+ .call-dot{display:none;width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px #22c55e40}
+ .header-call.is-open .call-dot{display:inline-block;animation:callPulse 1.8s ease-out infinite}
+ @keyframes callPulse{0%{box-shadow:0 0 0 0 #22c55e99}70%{box-shadow:0 0 0 7px #22c55e00}100%{box-shadow:0 0 0 0 #22c55e00}}
+ .reach>a.header-wa{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid #ffffff63;border-radius:50%;color:#fff}
+ .reach>a.header-wa .ic{width:18px;height:18px}
+ .topbar .reach{gap:8px}
+ .hero-trust{font-size:11.5px;margin-bottom:10px;padding:4px 11px}
+}
+@media(max-width:380px){.reach>a.header-call,.reach>a.header-call:hover{padding:0 11px}.header-call .call-now{font-size:13px}.topbar .reach{gap:6px}.logo img{width:80px}}
+@media(prefers-reduced-motion:reduce){.header-call.is-open .call-dot{animation:none}}
+
+/* 404 menu: links had no layout (ran together); stack them like the site menu */
+#menu[aria-label="Navigation"]{display:none;flex-direction:column;align-items:stretch;gap:4px;padding:56px 26px 26px}
+#menu[aria-label="Navigation"][open]{display:flex}
+#menu[aria-label="Navigation"]>a{display:block;padding:10px 0;font-size:22px;line-height:1.2}
+#menu[aria-label="Navigation"] .menu-theme{margin-top:14px}
