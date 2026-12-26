@@ -1,0 +1,35 @@
+name: Update TrueReview reviews
+
+on:
+  schedule:
+    # Daily at 11:15 UTC (06:15 EST / 07:15 EDT)
+    - cron: "15 11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-truereview-reviews
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch latest 5-star reviews
+        run: python3 tools/update-truereviews.py
+
+      - name: Commit if reviews changed
+        run: |
+          if git diff --quiet; then
+            echo "No review changes."
+            exit 0
+          fi
+          git config user.name "AG Motors SEO"
+          git config user.email "seo@agmotorsmiami.com"
+          git add -A -- '*.html'
+          git commit -m "Update TrueReview 5-star reviews"
+          git push
